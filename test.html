@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><title>FlowDesk WS Test</title></head>
+<body>
+  <h2>FlowDesk WebSocket Test</h2>
+  <div>
+    <input id="token" placeholder="Access Token" style="width:400px"/>
+    <button onclick="connect()">Connect</button>
+  </div>
+  <div>
+    <input id="ticketId" placeholder="Ticket ID"/>
+    <button onclick="joinTicket()">Join Ticket Room</button>
+  </div>
+  <div id="events" style="margin-top:20px;font-family:monospace"></div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    let socket
+
+    function log(msg) {
+      const div = document.getElementById('events')
+      div.innerHTML += `<p>${new Date().toLocaleTimeString()} — ${msg}</p>`
+    }
+
+    function connect() {
+      const token = document.getElementById('token').value
+      socket = io('http://localhost:3000', {
+        auth: { token },
+        transports: ['websocket']
+      })
+
+      socket.on('connect', () => log('✅ Connected: ' + socket.id))
+      socket.on('connect_error', (err) => log('❌ Error: ' + err.message))
+      socket.on('disconnect', () => log('🔌 Disconnected'))
+      socket.on('message:created', (data) => log('📨 New message: ' + JSON.stringify(data)))
+      socket.on('ticket:status_changed', (data) => log('🔄 Status changed: ' + JSON.stringify(data)))
+    }
+
+    function joinTicket() {
+      const ticketId = document.getElementById('ticketId').value
+      socket.emit('ticket:join', ticketId)
+      log('Joined room: ticket:' + ticketId)
+    }
+  </script>
+</body>
+</html>

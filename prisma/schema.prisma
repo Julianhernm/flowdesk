@@ -1,0 +1,161 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  admin
+  agent
+  customer
+}
+
+enum TicketStatus {
+  open
+  assigned
+  in_progress
+  resolved
+  closed
+  escalated
+}
+
+enum TicketPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum Plan {
+  free
+  pro
+  enterprise
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  plan      Plan     @default(free)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users   User[]
+  tickets Ticket[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  organizationId String
+  email          String
+  passwordHash   String
+  name           String
+  role           Role     @default(customer)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdTickets   Ticket[]     @relation("TicketCreatedBy")
+  assignedTickets  Ticket[]     @relation("TicketAssignedTo")
+  messages         Message[]
+  auditLogs        AuditLog[]
+
+  // Un email puede repetirse entre organizaciones distintas, pero no dentro de la misma
+  @@unique([organizationId, email])
+  @@index([organizationId])
+  @@index([email])
+  @@map("users")
+}
+
+model Ticket {
+  id             String         @id @default(uuid())
+  organizationId String
+  createdById    String
+  assignedToId   String?
+  title          String
+  description    String
+  status         TicketStatus   @default(open)
+  priority       TicketPriority @default(medium)
+  resolvedAt     DateTime?
+  closedAt       DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("TicketCreatedBy", fields: [createdById], references: [id])
+  assignedTo   User?        @relation("TicketAssignedTo", fields: [assignedToId], references: [id])
+  messages     Message[]
+  auditLogs    AuditLog[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])   // Query más común: todos los tickets abiertos de una org
+  @@index([assignedToId])             // Todos los tickets asignados a un agente
+  @@index([createdById])
+  @@map("tickets")
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  ticketId   String
+  authorId   String
+  content    String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  ticket      Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author      User         @relation(fields: [authorId], references: [id])
+  attachments Attachment[]
+
+  @@index([ticketId])
+  @@index([ticketId, isInternal]) // Filtrar mensajes internos vs públicos
+  @@map("messages")
+}
+
+model Attachment {
+  id         String   @id @default(uuid())
+  messageId  String
+  filename   String
+  mimeType   String
+  sizeBytes  Int
+  storageKey String   // Ej: "tickets/uuid/filename.pdf" — la key en MinIO
+  createdAt  DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("attachments")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  ticketId      String
+  actorId       String
+  action        String   // Ej: "ticket.status.changed", "ticket.assigned"
+  previousValue Json?
+  newValue      Json?
+  createdAt     DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User   @relation(fields: [actorId], references: [id])
+
+  @@index([ticketId])
+  @@index([ticketId, createdAt]) // Para mostrar el historial cronológico
+  @@map("audit_logs")
+}
