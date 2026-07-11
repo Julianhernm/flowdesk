@@ -10,9 +10,6 @@ import { authenticate } from "@presentation/middlewares/authenticate"
 import { RefreshTokenUseCase } from "@application/auth/RefreshToken.usecase"
 import { RegisterUseCase } from "@application/auth/Register.usecase"
 import { authorize } from "@presentation/middlewares/authorize"
-import { Role } from "generated/prisma"
-
-
 
 //Schema of validation zod
 const loginSchema = z.object({
@@ -26,7 +23,7 @@ const registerSchema = z.object({
     name: z.string().min(2),
     email: z.string().email(),
     password: z.string().min(8),
-    role: z.nativeEnum(Role)
+    role: z.enum(['admin', 'agent', 'customer'])
 })
 
 const refreshSchema = z.object({
