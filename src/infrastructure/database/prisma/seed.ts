@@ -1,6 +1,6 @@
-import { PrismaClient, Role, TicketPriority, TicketStatus } from "../generated/prisma/client";
+import { PrismaClient, Role, TicketPriority, TicketStatus } from "../../../../generated/prisma/client";
 import { PrismaPg } from '@prisma/adapter-pg'
-import { config } from '../src/shared/config'
+import { config } from '../../../shared/config'
 import bcrypt from 'bcryptjs'
 
 const connectionString = config.DATABASE_URL
@@ -18,7 +18,7 @@ async function main(): Promise<void> {
     await prisma.user.deleteMany()
     await prisma.organization.deleteMany()
 
-    const passwordHash = await bcrypt.hash('Password123', 12)
+    const passwordHash = await bcrypt.hash('Password123!', 12)
 
     //-- Organitation 1: Acme Corp--
     const acme = await prisma.organization.create({
@@ -32,7 +32,7 @@ async function main(): Promise<void> {
     const adminUser = await prisma.user.create({
         data: {
             organizationId: acme.id,
-            email: 'admin@gmail.com',
+            email: 'admin@acme.com',
             passwordHash,
             name: 'Alice Admin',
             role: Role.admin
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
     const agentUser = await prisma.user.create({
         data: {
             organizationId: acme.id,
-            email: 'agent@gmail.com',
+            email: 'agent@acme.com',
             passwordHash,
             name: 'Bob Agent',
             role: Role.agent
@@ -52,7 +52,7 @@ async function main(): Promise<void> {
     const customerUser = await prisma.user.create({
         data: {
             organizationId: acme.id,
-            email: 'custumer@gmail.com',
+            email: 'custumer@acme.com',
             passwordHash,
             name: 'Carol Custumer',
             role: Role.customer

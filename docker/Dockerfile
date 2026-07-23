@@ -45,6 +45,12 @@ COPY --from=builder /app/generated ./generated
 
 COPY --from=builder /app/dist ./dist
 
+COPY --from=builder /app/prisma ./prisma
+
+COPY --from=builder /app/prisma.config.mjs ./prisma.config.mjs
+
+RUN chown -R nodejs:nodejs /app
+
 USER nodejs
 
 EXPOSE 3000

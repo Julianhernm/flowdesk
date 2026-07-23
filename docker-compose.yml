@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_USER: flowdesk
       POSTGRES_PASSWORD: flowdesk_secret
-      POSTGRES_DB: flowdesk_db
+      POSTGRES_DB: flowdesk
     ports:
       - '5432:5432'
     volumes:
@@ -68,7 +68,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://flowdesk:flowdesk_secret@localhost:5432/flowdesk_db
+      DATABASE_URL: postgresql://flowdesk:flowdesk_secret@postgres:5432/flowdesk
       REDIS_HOST: redis
       REDIS_PORT: 6379
       JWT_SECRET: 92ad9da801588000ecf40f38b6ec2de5c239a53c5e5c47372bbf1deeefeba096

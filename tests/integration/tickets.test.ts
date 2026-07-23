@@ -23,7 +23,7 @@ describe('Tickets API (integration)', () => {
     })
     orgId = org.id
 
-    const passwordHash = await bcrypt.hash('Password123!', 12)
+    const passwordHash = await bcrypt.hash('Password123', 12)
     await testPrisma.user.create({
       data: {
         organizationId: org.id,
@@ -40,7 +40,7 @@ describe('Tickets API (integration)', () => {
       payload: {
         organizationSlug: 'test-org',
         email: 'customer@test.com',
-        password: 'Password123!',
+        password: 'Password123',
       },
     })
     customerToken = JSON.parse(loginRes.body).data.accessToken
@@ -78,7 +78,7 @@ describe('Tickets API (integration)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/tickets',
-      payload: { title: 'Test', description: 'Test description' },
+      payload: { title: 'Test ticket title', description: 'Test description' },
     })
 
     expect(res.statusCode).toBe(401)
@@ -86,7 +86,7 @@ describe('Tickets API (integration)', () => {
 
   it('un customer no puede ver tickets de otro customer', async () => {
     // Crear un segundo customer con su propio ticket
-    const passwordHash = await bcrypt.hash('Password123!', 12)
+    const passwordHash = await bcrypt.hash('Password123', 12)
     const otherCustomer = await testPrisma.user.create({
       data: {
         organizationId: orgId,

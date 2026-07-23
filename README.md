@@ -90,9 +90,9 @@ npm run dev
 
 | Email | Password | Role |
 |-------|----------|------|
-| admin@gmail.com | Password123 | admin |
-| agent@gmail.com | Password123 | agent |
-| customer@gmail.com | Password123 | customer |
+| admin@acme.com | Password123! | admin |
+| agent@acme.com | Password123! | agent |
+| customer@acme.com | Password123! | customer |
 
 Organization slug: `acme-corp`
 

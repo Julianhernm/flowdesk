@@ -37,6 +37,7 @@ if (process.env.NODE_ENV === 'development') {
 
 prisma.$on('error', (e: any) => {
     logger.error({ message: 'Prisma error', target: e.target })
+    console.log("error here")
 })
 
 // En desarrollo, reutiliza la instancia entre hot reloads

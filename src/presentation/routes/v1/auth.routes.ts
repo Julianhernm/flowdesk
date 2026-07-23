@@ -62,7 +62,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
                 required: ['organizationSlug', 'email', 'password'],
                 properties: {
                     organizationSlug: { type: 'string', example: 'acme-corp' },
-                    email: { type: 'string', format: 'email', example: 'agent@acmes.com' },
+                    email: { type: 'string', format: 'email', example: 'agent@acme.com' },
                     password: { type: 'string', minLength: 8, example: 'Password123!' },
                 },
             },
@@ -122,7 +122,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
                 properties: {
                     organizationSlug: { type: 'string', example: 'acme-corp' },
                     name: { type: 'string', example: 'John Doe' },
-                    email: { type: 'string', format: 'email', example: "agent@acmes.com" },
+                    email: { type: 'string', format: 'email', example: "agent@acme.com" },
                     password: { type: 'string', minLength: 8, example: 'Password123!' },
                     role: { type: 'string', example: 'admin' },
                 },
